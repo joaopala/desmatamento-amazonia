@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>Desmatamento na Amazônia - Story Map</title>
+<meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/scrollama"></script>
+<style>
+body {margin:0;font-family:Arial, sans-serif;}
+#map {position:fixed;top:0;bottom:0;width:60%;}
+#story {position:absolute;right:0;width:40%;padding:40px;background:#ffffff;}
+.step {margin:200px 0;padding:20px;border-left:4px solid #2c7;}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="story">
+<h1>Evolução do Desmatamento na Amazônia</h1>
+
+<div class="step" data-lon="-60" data-lat="-5" data-zoom="4">
+<h2>Introdução</h2>
+<p>A Amazônia brasileira é a maior floresta tropical do planeta e enfrenta pressões crescentes de desmatamento.</p>
+</div>
+
+<div class="step" data-lon="-52.2" data-lat="-3.2" data-zoom="7">
+<h2>Altamira (PA)</h2>
+<p>Altamira é um dos municípios com maior área desmatada na Amazônia.</p>
+</div>
+
+<div class="step" data-lon="-51.99" data-lat="-6.64" data-zoom="7">
+<h2>São Félix do Xingu (PA)</h2>
+<p>Região com grande expansão da pecuária e forte pressão sobre a floresta.</p>
+</div>
+
+<div class="step" data-lon="-59.88" data-lat="-7.2" data-zoom="7">
+<h2>Apuí (AM)</h2>
+<p>Área recente de avanço do desmatamento no sul do Amazonas.</p>
+</div>
+
+<div class="step" data-lon="-64.79" data-lat="-7.25" data-zoom="7">
+<h2>Lábrea (AM)</h2>
+<p>Outro município localizado dentro do chamado arco do desmatamento.</p>
+</div>
+
+</div>
+
+<script>
+mapboxgl.accessToken = 'YOUR_MAPBOX_TOKEN';
+
+var map = new mapboxgl.Map({
+container: 'map',
+style: 'mapbox://styles/mapbox/light-v10',
+center: [-60, -5],
+zoom: 4
+});
+
+map.on('load', function () {
+
+map.addSource('desmatamento', {
+'type': 'geojson',
+'data': 'desmatamento_amazonia.geojson'
+});
+
+map.addLayer({
+'id': 'pontos',
+'type': 'circle',
+'source': 'desmatamento',
+'paint': {
+'circle-radius': 8,
+'circle-color': '#e63946'
+}
+});
+
+map.on('click','pontos',function(e){
+var props = e.features[0].properties;
+new mapboxgl.Popup()
+.setLngLat(e.lngLat)
+.setHTML("<b>"+props.municipio+"</b><br>"+props.descricao+"<br>Área: "+props.desmatamento_km2+" km²")
+.addTo(map);
+});
+
+});
+
+const scroller = scrollama();
+
+function handleStepEnter(response){
+const el = response.element;
+const lon = parseFloat(el.dataset.lon);
+const lat = parseFloat(el.dataset.lat);
+const zoom = parseFloat(el.dataset.zoom);
+
+map.flyTo({center:[lon,lat], zoom:zoom});
+}
+
+scroller
+.setup({
+step: ".step",
+offset: 0.6
+})
+.onStepEnter(handleStepEnter);
+
+</script>
+
+</body>
+</html>
